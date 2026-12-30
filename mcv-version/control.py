@@ -17,7 +17,6 @@ class Control:
         self.args = parser.parse_args()
 
         self.state = IDLE
-        state_timer = time.time()
         last_distance = 999
 
         self.main_loop()
@@ -50,6 +49,7 @@ class Control:
             view.render_ui(frame, self.state)
 
             if(self.state == SHUT_DOWN):
+                time.sleep(2)
                 break
 
         # Limpeza

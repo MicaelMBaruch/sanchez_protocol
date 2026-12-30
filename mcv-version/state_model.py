@@ -4,6 +4,7 @@ from constants import *
 class StateModel:
     def __init__(self):
         print("started state machine")
+        self.state_timer = time.time()
 
     def define_state(self, data, prev_state, auth_state):
         state = prev_state
@@ -12,7 +13,6 @@ class StateModel:
         # 1. Verifica Desativação
         if auth_state == DEACTIVE:
             state = SHUT_DOWN
-            time.sleep(2)
             return state
 
 
@@ -26,40 +26,40 @@ class StateModel:
         if data["covered"]:
             if state != CAM_COVERED:
                 state = CAM_COVERED
-                state_timer = time.time()
+                self.state_timer = time.time()
             
-            if time.time() - state_timer < 5:
+            if time.time() - self.state_timer < 5:
                 pass
 
             else:
                 state = ALARM
                 
-        elif state == CAM_COVERED and not data["covered"]:
+        elif state == WARNING or state == CAM_COVERED and not data["covered"]:
             state = IDLE
 
         elif is_threat:
             if state == IDLE or state == THANK_YOU:
                 state = WARNING
                 last_distance = current_distance
-                state_timer = time.time()
+                self.state_timer = time.time()
             
             elif state == WARNING:
                 
                 # Se persistir por 5 segundos ou se aproximar mais de 15cm repentinamente
-                if (time.time() - state_timer > 5) or (current_distance < last_distance - 15):
+                if (time.time() - self.state_timer > 5) or (current_distance < last_distance - 15):
                     state = ALARM
                 
                 # Se a pessoa recuou (distância aumentou 30cm, simulando 2 passos)
                 elif current_distance > last_distance + 30:
                     state = THANK_YOU
-                    state_timer = time.time()
+                    self.state_timer = time.time()
 
             elif state == ALARM:
                 pass
 
         else: # Sem ameaças
             if state == THANK_YOU:
-                if time.time() - state_timer > 3: # Exibe por 3 segundos
+                if time.time() - self.state_timer > 3: # Exibe por 3 segundos
                     state = IDLE
             elif state != ALARM: # Uma vez no alarme, só sai com senha
                 state = IDLE

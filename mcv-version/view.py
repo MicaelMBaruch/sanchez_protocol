@@ -4,6 +4,7 @@ import pygame
 import os
 import subprocess
 import time
+from constants import *
 
 class View:
     def __init__(self, silent_mode=False):
@@ -17,14 +18,38 @@ class View:
 
     def render_ui(self, frame, state="IDLE", bg_color=(80, 50, 80), text_color=(255, 255, 255)):
         text = ""
-        if state=="ALARM" and int(time.time() * 10) % 2 == 0:
+
+        if state == IDLE:
+            text = "ESTE NOTEBOOK ESTÁ PROTEGIDO"
+
+        elif state == WARNING:
+            text = "AFASTE-SE DO NOTEBOOK"
+            bg_color = (10, 80, 80)
+
+        elif state == THANK_YOU:
+            text = "OBRIGADO ;)"
+            bg_color = (10, 80, 10)
+
+        elif state == ALARM:
+            text = "COLOQUE O NOTEBOOK DE VOLTA NO LUGAR E AFASTE-SE!!!!"
+            bg_color = (80, 10, 10)
+
+        elif state == CAM_COVERED:
+            text = "DESCUBRA A CÂMERA IMEDIATAMENTE"
+            bg_color = (10, 80, 80)
+
+        elif state == SHUT_DOWN:
+            text = "PROTOCOLO DESARMADO"
+            bg_color = (10, 80, 5)
+
+        if state==ALARM and int(time.time() * 10) % 2 == 0:
             bg_color = (135, 0, 0)
             text_color = (255, 255, 0)
 
         self.screen.fill(bg_color)
         
         # 1. Renderiza a Câmera no centro da tela
-        if state and frame is not None:
+        if (state == WARNING or state == CAM_COVERED) and frame is not None:
             # OpenCV usa BGR, Pygame usa RGB
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             # Pygame inverte os eixos X e Y em relação as matrizes do Numpy
@@ -34,10 +59,9 @@ class View:
             self.screen.blit(frame_surf, rect)
 
         # 2. Renderiza o Texto por cima da tela
-        if text:
-            img = self.font_large.render(text, True, text_color)
-            # Joga o texto lá pro topo (Y=100) para não cobrir o rosto da câmera
-            rect = img.get_rect(center=(self.screen.get_rect().centerx, 100))
-            self.screen.blit(img, rect)
+        img = self.font_large.render(text, True, text_color)
+        # Joga o texto lá pro topo (Y=100) para não cobrir o rosto da câmera
+        rect = img.get_rect(center=(self.screen.get_rect().centerx, 100))
+        self.screen.blit(img, rect)
 
         pygame.display.flip()
