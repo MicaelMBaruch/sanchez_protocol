@@ -1,13 +1,5 @@
 import time
-
-
-# States
-IDLE = "IDLE"
-WARNING = "WARNING"
-THANK_YOU = "THANK_YOU"
-ALARM = "ALARM"
-CAM_COVERED = "CAM_COVERED"
-SHUT_DOWN = "SHUT_DOWN"
+from constants import *
 
 class StateModel:
     def __init__(self):
@@ -18,7 +10,7 @@ class StateModel:
         auth_state = auth_state
 
         # 1. Verifica Desativação
-        if auth_state == "deactivated":
+        if auth_state == DEACTIVE:
             state = SHUT_DOWN
             time.sleep(2)
             return state
@@ -38,7 +30,7 @@ class StateModel:
             
             if time.time() - state_timer < 5:
                 pass
-                # alert.play_sound("warning")
+
             else:
                 state = ALARM
                 

@@ -21,7 +21,7 @@ def main():
 
     vision = VisionModule()
     alert = AlertSystem(silent_mode=args.silent)
-    auth = AuthModule(password="senha123") # Idealmente carregar de variável de ambiente
+    auth = AuthModule(password="123") # Idealmente carregar de variável de ambiente
 
     state = IDLE
     state_timer = time.time()

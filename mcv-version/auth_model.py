@@ -1,8 +1,6 @@
 import pygame
+from constants import *
 
-# Auth States
-ACTIVE = "active"
-DEACTIVE = "deactivated"
 
 class AuthModel:
     def __init__(self, password):

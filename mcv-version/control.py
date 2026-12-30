@@ -3,18 +3,12 @@ import time
 import sys
 import pygame
 import cv2
+from constants import *
 from vision_model import VisionModel
 from auth_model import AuthModel
 from state_model import StateModel
 from view import View
 
-# States
-IDLE = "IDLE"
-WARNING = "WARNING"
-THANK_YOU = "THANK_YOU"
-ALARM = "ALARM"
-CAM_COVERED = "CAM_COVERED"
-SHUT_DOWN = "SHUT_DOWN"
 
 class Control:
     def __init__(self):

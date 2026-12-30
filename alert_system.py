@@ -15,17 +15,17 @@ class AlertSystem:
         self.silent_mode = silent_mode
         self.alarm_muted_until = 0
 
-    def override_system_volume(self):
+    def override_system_volume(self, volume=0.1):
         # Comando para Arch/Hyprland (Wireplumber/Pipewire)
         try:
             subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"])
-            subprocess.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "0.1"])
+            subprocess.run(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", string(volume)])
         except Exception:
             pass # Fallback silencioso
 
-    def render_ui(self, frame, text="", bg_color=(0, 0, 0), text_color=(255, 255, 255), flash=False):
+    def render_ui(self, frame, text="NÃO TENTE ME ROUBAR!!", bg_color=(80, 50, 80), text_color=(255, 255, 255), flash=False):
         if flash and int(time.time() * 10) % 2 == 0:
-            bg_color = (255, 0, 0)
+            bg_color = (135, 0, 0)
             text_color = (255, 255, 0)
 
         self.screen.fill(bg_color)
@@ -36,7 +36,7 @@ class AlertSystem:
             frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             # Pygame inverte os eixos X e Y em relação as matrizes do Numpy
             frame_surf = pygame.surfarray.make_surface(np.swapaxes(frame_rgb, 0, 1))
-            
+
             rect = frame_surf.get_rect(center=self.screen.get_rect().center)
             self.screen.blit(frame_surf, rect)
 
@@ -54,12 +54,13 @@ class AlertSystem:
             return
             
         if sound_type == "warning" and not pygame.mixer.music.get_busy():
+            self.override_system_volume(0.01)
             warning_sound = os.path.expanduser("~/repos/sanchez_protocol/assets/warning.mp3")
             pygame.mixer.music.load(warning_sound)
             pygame.mixer.music.play()
 
         elif sound_type == "alarm":
-            self.override_system_volume()
+            self.override_system_volume(0.01)
             alarm_sound = os.path.expanduser("~/repos/sanchez_protocol/assets/alarm.mp3")
             pygame.mixer.music.load(alarm_sound)
             pygame.mixer.music.play()
